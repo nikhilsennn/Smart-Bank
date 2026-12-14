@@ -40,14 +40,13 @@ public class FtWithin extends HttpServlet {
 		
 try{
 			
-			Class.forName("oracle.jdbc.driver.OracleDriver");
-			con=DriverManager.getConnection("jdbc:oracle:thin:@localhost:1522:xe","SYSTEM","Frostburg");
+			con=Database.connect();
 			System.out.println("Database connection established successfully in Funds transfer With in bank servlet");
 			
 		}
 		
 		catch(Exception e){
-			System.err.println(e);
+			throw new ServletException("Database connection failed; check BANK_DB_* settings.", e);
 			
 		}
 
@@ -61,12 +60,16 @@ try{
 		
 		String s1=request.getParameter("actno");
 		String s2=request.getParameter("amt");
+		long amount;
+		try { amount = Long.parseLong(s2); }
+		catch (Exception invalidAmount) { response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Enter a whole-number transfer amount."); return; }
+		if (amount <= 0) { response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Transfer amount must be greater than zero."); return; }
 		
 		response.setContentType("text/html");
 		PrintWriter pw=response.getWriter();
 		
 		
-		pw.println("<a href=http://localhost:8012/DemoBanking/welcome>Home</a>\t");
+		pw.println("<a href=welcome>Home</a>\t");
 		
 		pw.println("<a href=logout>Log out</a><br /><br />");
 		
@@ -74,12 +77,15 @@ try{
 		pw.println("Recipient Account number is : "+s1+"<br />");
 		pw.println("Balance to be transferred is : "+s2);
 		
-		Cookie c[]=request.getCookies();
+		String account=BankSession.account(request);
+		String balance=BankSession.balance(request);
+		if (account == null) { response.sendError(HttpServletResponse.SC_UNAUTHORIZED); return; }
+		if (account.equals(s1)) { response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Choose a different recipient account."); return; }
 		PreparedStatement pstmt;
 		ResultSet rs1;
 		
 		long tranid=0;
-		String remarks="NA",transtatus="NA",trandesc="Funds Transfer With in the Bank",actno=c[2].getValue();
+		String remarks="NA",transtatus="NA",trandesc="Funds Transfer With in the Bank",actno=account;
 
 		try {
 			pstmt =con.prepareStatement("select tran_seq.nextval from dual");
@@ -94,7 +100,7 @@ try{
 		}
 		
 		
-		if(Integer.parseInt(c[3].getValue())<Integer.parseInt(s2)){
+		if(Long.parseLong(balance)<amount){
 			
 			pw.println("<br /><br /><strong> Funds transfer can not be initiated as available balance is less than the to be transferred amount</strong>");
 			remarks="Funds transfer can not be initiated as available balance is less than the to be transferred amount";
@@ -115,23 +121,23 @@ try{
 				
 				if(rs.next()){
 				
-				int newRecptBal=Integer.parseInt(rs.getString(8));
-				newRecptBal=newRecptBal+Integer.parseInt(s2);
+				long newRecptBal=Long.parseLong(rs.getString(8));
+				newRecptBal=newRecptBal+amount;
 				
 				pstmt=con.prepareStatement("update customer set balance=? where actno=?");
 				pstmt.setLong(1, newRecptBal);
 				pstmt.setString(2, s1);
 				pstmt.executeUpdate();
-				
-				int newBal= Integer.parseInt(c[3].getValue())-Integer.parseInt(s2);
+				long newBal= Long.parseLong(balance)-amount;
 				
 				
 				pstmt = con.prepareStatement("update customer set balance=? where actno=?");
 							
 				pstmt.setLong(1, newBal);
-				pstmt.setString(2,c[2].getValue());
+				pstmt.setString(2,account);
 				
 				pstmt.executeUpdate();
+				BankSession.setBalance(request, String.valueOf(newBal));
 				
 				pw.println("<br /> <br />Funds <strong> USD "+s2+" </strong> transferred successfully to the account number <strong>"+s1+"</strong>");
 				pw.println("<br /> Transaction Id is : <strong>"+tranid+"</strong>");

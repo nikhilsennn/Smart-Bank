@@ -40,14 +40,13 @@ public class ComplaintBase extends HttpServlet {
 
 try{
 			
-			Class.forName("oracle.jdbc.driver.OracleDriver");
-			con=DriverManager.getConnection("jdbc:oracle:thin:@localhost:1522:xe","SYSTEM","Frostburg");
+			con=Database.connect();
 			System.out.println("Database connection established successfully in retrieviing complaints from Database");
 			
 		}
 		
 		catch(Exception e){
-			System.err.println(e);
+			throw new ServletException("Database connection failed; check BANK_DB_* settings.", e);
 			
 		}
 
@@ -61,21 +60,20 @@ try{
 		
 		
 		PreparedStatement pstmt;
-		response.setContentType("text/html");
+		response.setContentType("text/html; charset=UTF-8");
 		PrintWriter pw=response.getWriter();
 		
-		pw.println("<strong> <a href=http://localhost:8012/DemoBanking/welcome>Home</a></strong>\t\t");
-		
-		pw.println("<strong><a href=logout>Log out</a></strong><br /><br />");
-		
-		Cookie c[]=request.getCookies();
+		String account=BankSession.account(request);
+		String balance=BankSession.balance(request);
+		if (account == null) { response.sendError(HttpServletResponse.SC_UNAUTHORIZED); return; }
+		pw.println("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Support requests | Bank World</title><link rel='stylesheet' href='" + request.getContextPath() + "/css/style.css'></head><body><main class='crud-page'><a href='" + request.getContextPath() + "/welcome'>← Account overview</a><h1>Support requests</h1><p>Track complaints submitted for your account.</p>");
 		
 		
 		try{
 			
 			pstmt=con.prepareStatement("select * from complaint where actno=?",ResultSet.TYPE_SCROLL_INSENSITIVE,
                     ResultSet.CONCUR_UPDATABLE);
-			pstmt.setString(1, c[2].getValue());
+			pstmt.setString(1, account);
 			
 			ResultSet rs=pstmt.executeQuery();
 			
@@ -90,37 +88,42 @@ try{
 						
 						int colcnt=rm.getColumnCount();
 						
-						for(int i=1;i<=colcnt;i++){
-							
-							pw.print("<strong>"+ rm.getColumnName(i).toLowerCase()+", </strong>&nbsp;&nbsp;&nbsp;&nbsp;");
-							
-							
-						}//for
+						pw.println("<div class='table-responsive'><table><thead><tr>");
+						for(int i=1;i<=colcnt;i++) pw.print("<th>"+escape(rm.getColumnName(i))+"</th>");
+						pw.println("</tr></thead><tbody>");
 						
 						rs.first();
 						do {
 							
-							pw.println("<br />");
+							pw.println("<tr>");
 							for(int i=1;i<=colcnt;i++){
 								
 								
-								pw.print(rs.getString(i)+",&nbsp;&nbsp;&nbsp;&nbsp;");
+								pw.print("<td>"+escape(rs.getString(i))+"</td>");
 								
 							} //for
+							pw.println("</tr>");
 							
 										
 						} while(rs.next());//while
+						pw.println("</tbody></table></div>");
 			
 			}//if
 			
 			else{
-				pw.println("There are no complaints logged");
+				pw.println("<p class='empty-state'>You have no support requests yet.</p>");
 			}
 		}
 		
 		catch(Exception e){
-			System.err.println(e);
+			getServletContext().log("Could not load support requests.", e);
 		}
+		pw.println("</main></body></html>");
+	}
+
+	private static String escape(String value) {
+		if (value == null) return "";
+		return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
 	}
 
 }

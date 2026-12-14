@@ -1,101 +1,95 @@
-<!DOCTYPE html>
-<html>
-	<head>
-		<meta charset="ISO-8859-1">
-		<script src="js/jquery-3.2.1.min.js"></script>
-		<script src="js/bootstrap.min.js"></script>
-		<link href="css/bootstrap.min.css" rel="stylesheet">
-		<link rel="stylesheet" href="css/style.css">
-		<link rel="stylesheet" href="css/login.css">
-		<title>Customer Login</title>
-	</head>
-	<body>
-		<div class="tagline-upper text-center text-heading text-shadow text-white mt-5 d-none d-lg-block" id="top">Bank World</div>
-		<div class="tagline-lower text-center text-expanded text-shadow text-uppercase text-white mb-5 d-none d-lg-block">101 Braddock Rd | Frostburg, MD | 21532</div>
-
-		<!-- Navigation -->
-		<nav class="navbar navbar-expand-lg navbar-light bg-faded py-lg-4">
-			<div class="container">
-				<a class="navbar-brand text-uppercase text-expanded font-weight-bold d-lg-none" href="#">Start Bootstrap</a>
-				<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-					<span class="navbar-toggler-icon"></span>
-				</button>
-				<div class="collapse navbar-collapse" id="navbarResponsive">
-					<ul class="navbar-nav mx-auto">
-						<li class="nav-item px-lg-4">
-							<a class="nav-link text-uppercase text-expanded" href="bankhomepage.html">Home
-							</a>
-						</li>
-						<li class="nav-item px-lg-4">
-							<a class="nav-link text-uppercase text-expanded" href="aboutus.html">About</a>
-						</li>
-						<li class="nav-item px-lg-4">
-							<a class="nav-link text-uppercase text-expanded" href="products.html">Products</a>
-						</li>
-						<li class="nav-item px-lg-4">
-							<a class="nav-link text-uppercase text-expanded" href="contactus.html">Contact</a>
-						</li>
-						<li class="nav-item px-lg-4">
-							<a class="nav-link text-uppercase text-expanded" href="careers.html">Careers
-
-							</a>
-						</li>
-						<li class="nav-item active px-lg-4">
-							<a class="nav-link text-uppercase text-expanded" href="customerlogin.html">Customer Login
-								<span class="sr-only">(current)</span>
-							</a>
-						</li>
-					</ul>
-				</div>
-			</div>
-		</nav>
-		<main>
-			<form action=login method=post>
-				<div class="container my-5">
-					<div class="">
-						<div>
-							<div class="form-login">
-								<h4>Welcome back.</h4>
-								<input type="text" name=uname id="userName" class="form-control input-sm chat-input" placeholder="username"/>
-							</br>
-							<input type="password" name=pword id="userPassword" class="form-control input-sm chat-input" placeholder="password"/>
-						</br>
-						<div class="wrapper">
-							<span class="group-btn">
-								<input type=submit value = Login> &nbsp; &nbsp; &nbsp;
-								<input type=reset value=Clear>
-									
-								
-							</span>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</form>
-	<!-- <h4>
-		Please provide Login credentials :
-	</h4><br/>
-
-	<form action=login method=post>
-		User ID : &nbsp;<input type=text name=uname><br/><br/>
-		Password : &nbsp;<input type=password name=pword><br/><br/>
-		<input type=submit value=Login>
-		&nbsp;&nbsp;&nbsp;&nbsp;<input type=reset value=clear>
-
-	</form> -->
-</main>
-<!-- <footer class="bg-faded text-center py-5 fixed-bottom">
-	<div class="container">
-		<a href="#top">Back to Top</a>
-	</div>
-	<div class="container">
-		<p class="m-0">Copyright &copy; Bank World 2017</p>
-	</div>
-</footer> -->
-
-<!-- Bootstrap core JavaScript -->
-<script src="vendor/jquery/jquery.min.js"></script>
-<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#075e56">
+  <title>Customer sign in | Bank World</title>
+  <link href="css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/login.css" rel="stylesheet">
+</head>
+<body class="customer-login-page">
+  <nav class="navbar login-nav">
+    <div class="container">
+      <a class="navbar-brand" href="bankhomepage.html"><span class="brand-mark">B</span> Bank World</a>
+      <div class="navbar-nav" style="flex-direction:row"><a class="nav-link" href="bankhomepage.html">Home</a><a class="nav-link" href="contactus.html">Help</a></div>
+    </div>
+  </nav>
+  <main class="login-layout">
+    <section class="login-welcome" aria-label="Online banking">
+      <div class="welcome-content">
+        <span class="welcome-kicker">YOUR MONEY. YOUR MOMENTUM.</span>
+        <h1>Banking that<br>moves with you.</h1>
+        <p>One secure place to check your balance, move money, and stay on top of your account.</p>
+        <div class="welcome-points">
+          <span><b>✓</b> Check your account balance</span>
+          <span><b>✓</b> Transfer funds with ease</span>
+          <span><b>✓</b> Keep track of account activity</span>
+        </div>
+        <div class="welcome-art" aria-hidden="true"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-card"><i></i><i></i><i></i><b></b></span><span class="art-dot dot-one"></span><span class="art-dot dot-two"></span></div>
+      </div>
+    </section>
+    <section class="login-side">
+      <form id="customerLoginForm" class="login-card" action="login" method="post" novalidate>
+        <div class="login-card-heading">
+          <span class="secure-badge"><span aria-hidden="true">●</span> SECURE CUSTOMER ACCESS</span>
+          <h2>Welcome back</h2>
+          <p>Sign in to your Bank World account.</p>
+        </div>
+        <div id="loginMessage" class="login-message" role="alert" aria-live="assertive" tabindex="-1"></div>
+        <div class="login-field">
+          <label for="userName">User ID</label>
+          <input type="text" name="uname" id="userName" placeholder="Enter your user ID" autocomplete="username" maxlength="100" required aria-describedby="loginMessage">
+        </div>
+        <div class="login-field">
+          <div class="password-label"><label for="userPassword">Password</label><span>Keep it private</span></div>
+          <input type="password" name="pword" id="userPassword" placeholder="Enter your password" autocomplete="current-password" maxlength="256" required aria-describedby="loginMessage">
+        </div>
+        <button class="login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        <p class="login-security"><span aria-hidden="true">🔒</span> Your sign-in details are protected and never shown on this page.</p>
+        <div class="login-card-footer"><a href="bankhomepage.html">← Back to Bank World</a><a href="contactus.html">Need help?</a></div>
+      </form>
+      <p class="login-copyright">© Bank World · Secure online banking</p>
+    </section>
+  </main>
+  <script>
+  (() => {
+    const form = document.getElementById('customerLoginForm');
+    const user = document.getElementById('userName');
+    const password = document.getElementById('userPassword');
+    const message = document.getElementById('loginMessage');
+    const errors = {
+      username: 'Please enter your user ID.',
+      password: 'Please enter your password.',
+      invalid: 'The user ID or password is incorrect. Please try again.',
+      database: 'The login service cannot connect to Oracle. Please contact the bank administrator.'
+    };
+    const code = new URLSearchParams(window.location.search).get('error');
+    if (errors[code]) {
+      message.textContent = errors[code];
+      message.classList.add('visible');
+      if (code === 'username') user.focus();
+      else if (code === 'password') password.focus();
+    }
+    form.addEventListener('submit', event => {
+      message.classList.remove('visible');
+      message.textContent = '';
+      if (!user.value.trim()) {
+        event.preventDefault();
+        message.textContent = errors.username;
+      } else if (!password.value) {
+        event.preventDefault();
+        message.textContent = errors.password;
+      }
+      if (message.textContent) {
+        message.classList.add('visible');
+        message.focus();
+        if (!user.value.trim()) user.focus();
+        else password.focus();
+      }
+    });
+  })();
+  </script>
 </body>
 </html>
