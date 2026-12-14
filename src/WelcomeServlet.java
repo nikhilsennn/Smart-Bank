@@ -39,14 +39,13 @@ public class WelcomeServlet extends HttpServlet {
 		
 try{
 			
-			Class.forName("oracle.jdbc.driver.OracleDriver");
-			con=DriverManager.getConnection("jdbc:oracle:thin:@localhost:1522:xe","SYSTEM","Frostburg");
+			con=Database.connect();
 			System.out.println("Database connection established successfully in Customer welcome servlet");
 			
 		}
 		
 		catch(Exception e){
-			System.err.println(e);
+			throw new ServletException("Database connection failed; check BANK_DB_* settings.", e);
 			
 		}
 	}
@@ -66,16 +65,16 @@ try{
 		
 		String un=(String)hs.getAttribute("uname");
 		String pwd=(String)hs.getAttribute("pword");
+		if (un == null) {
+			response.sendRedirect(request.getContextPath() + "/customerlogin.html");
+			return;
+		}
 		
 		
 		try{
-		PreparedStatement pstmt=con.prepareStatement("select * from customer where userid=? and pword=?");
+		PreparedStatement pstmt=con.prepareStatement("select * from customer where userid=?");
 		
-		if( ! un.equals(null) && ! pwd.equals(null))
-		{
-			pstmt.setString(1, un);
-			pstmt.setString(2, pwd);
-		}
+		pstmt.setString(1, un);
 		
 		
 		PrintWriter pw=response.getWriter();
@@ -84,47 +83,41 @@ try{
 		
 		ResultSet rs=pstmt.executeQuery();
 	
-		rs.next();
+		if (!rs.next()) {
+			hs.invalidate();
+			response.sendRedirect(request.getContextPath() + "/customerlogin.html");
+			return;
+		}
 		
 		
 		
 		
-		Cookie c1=new Cookie("lname",rs.getString(2));
-		Cookie c2=new Cookie("AccountNoC",rs.getString(6));
-		Cookie c3=new Cookie("bal",rs.getString(8));
-		
-		response.addCookie(c1);
-		response.addCookie(c2);
-		response.addCookie(c3);
+		hs.setAttribute("accountNo", rs.getString(6));
+		hs.setAttribute("balance", rs.getString(8));
+		response.setHeader("Cache-Control", "no-store");
 		
 		response.setContentType("text/html");
 		
 		
 		
-		pw.println("<strong><a href=aboutus.html>About Us</a></strong> &nbsp;&nbsp;&nbsp;&nbsp;");
-		pw.println("<strong><a href=contactus.html>Contact Us</a></strong> &nbsp;&nbsp;&nbsp;&nbsp;");
-		pw.println("<strong><a href=careers.html>Careers</a></strong> &nbsp;&nbsp;&nbsp;&nbsp;");
-		pw.println("<strong><a href=changecredentials.html >Change User Credentials</a></strong>&nbsp;&nbsp;&nbsp;&nbsp;");
-		pw.println("<strong><a href=logout>Log out</a></strong> <br />");
+		pw.println("<html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Account overview | Bank World</title><link rel='stylesheet' href='" + request.getContextPath() + "/css/style.css'></head><body><main class='dashboard container'>");
+		pw.println("<nav class='navbar'><div class='container'><a class='navbar-brand' href='" + request.getContextPath() + "/bankhomepage.html'>Bank World</a><div class='navbar-nav' style='flex-direction:row'><a class='nav-link' href='" + request.getContextPath() + "/changecredentials.html'>Account settings</a><a class='nav-link' href='" + request.getContextPath() + "/logout'>Sign out</a></div></div></nav>");
 		
 		
 		pw.println("<hr />");
-		pw.println("<html> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<h4>Welcome <em>"+rs.getString(2)+"</em></h4>");
+		pw.println("<section class='account-summary'><p class='eyebrow'>ACCOUNT SUMMARY</p><h1>Welcome, "+escape(rs.getString(2))+"</h1><div class='summary-grid'><div><span>Account number</span><strong>"+escape(rs.getString(6))+"</strong></div><div><span>Available balance</span><strong>$ "+escape(rs.getString(8))+"</strong></div></div></section><section class='dashboard-section'><p class='eyebrow'>BANKING TOOLS</p><h2>What would you like to do?</h2><div class='dashboard-grid'>");
 		
 		
-		pw.println("Account Number  : &nbsp;<strong>"+rs.getString(6)+"</strong>");
-		pw.println("<br />Your current Balance  : &nbsp;<strong> USD &nbsp; "+rs.getString(8)+"</strong>");
+		// Account details are shown in the summary panel above.
 		
 		
 		
-		pw.println("<h3>Menu</h3>");
-		pw.println("<ul> <li><a href=FTWithin.html>Funds Transfer With in Bank</a></li>");
-		pw.println("<br /> <li> <a href=Ftother.html>Funds Transfer to Other Bank</a></li>");
-		pw.println("<br /><li> <a href=complaint.html>Register a Complaint</a></li>");
-		pw.println("<br /><li> <a href=viewcomplaint>View Complaints' status</a></li>");
-		pw.println("<br /><li> <a href=viewtransactions>View Transactions</a></li>");
-		pw.println("<br /><li> <a href=changecredentials.html >Change User Credentials</a></li>");
-		pw.println("<br /><li> <a href=logout>Log out</a></li></ul>");
+		pw.println("<a class='dashboard-card' href='FTWithin.html'><span class='card-icon'>↗</span><strong>Transfer within Bank</strong><span>Send funds to another Bank World account.</span></a>");
+		pw.println("<a class='dashboard-card' href='Ftother.html'><span class='card-icon'>⇢</span><strong>Transfer to another bank</strong><span>Start an external funds transfer.</span></a>");
+		pw.println("<a class='dashboard-card' href='viewtransactions'><span class='card-icon'>≡</span><strong>Transaction history</strong><span>Review activity on your account.</span></a>");
+		pw.println("<a class='dashboard-card' href='complaint.html'><span class='card-icon'>?</span><strong>Support request</strong><span>Create a complaint for our team.</span></a>");
+		pw.println("<a class='dashboard-card' href='viewcomplaint'><span class='card-icon'>✓</span><strong>Complaint history</strong><span>Check updates on support requests.</span></a>");
+		pw.println("<a class='dashboard-card' href='changecredentials.html'><span class='card-icon'>⚙</span><strong>Update credentials</strong><span>Change your sign-in details.</span></a></div></section></main></body></html>");
 		
 		
 		}
@@ -132,6 +125,11 @@ try{
 			System.err.println(e);
 		}
 		
+	}
+
+	private static String escape(String value) {
+		if (value == null) return "";
+		return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
 	}
 
 }

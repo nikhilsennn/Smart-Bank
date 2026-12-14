@@ -2,6 +2,7 @@
 <web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://java.sun.com/xml/ns/javaee" xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd" id="WebApp_ID" version="2.5">
   <display-name>DemoBanking</display-name>
   <welcome-file-list>
+    <welcome-file>bankhomepage.html</welcome-file>
     <welcome-file>index.html</welcome-file>
     <welcome-file>index.htm</welcome-file>
     <welcome-file>index.jsp</welcome-file>
@@ -13,16 +14,6 @@
     <param-name>driver</param-name>
     <param-value>oracle.jdbc.driver.OracleDriver</param-value>
   </context-param>
-  <servlet>
-    <description></description>
-    <display-name>CustRegistration</display-name>
-    <servlet-name>CustRegistration</servlet-name>
-    <servlet-class>CustRegistration</servlet-class>
-  </servlet>
-  <servlet-mapping>
-    <servlet-name>CustRegistration</servlet-name>
-    <url-pattern>/reg</url-pattern>
-  </servlet-mapping>
   <servlet>
     <description></description>
     <display-name>CustomerLogin</display-name>
@@ -112,5 +103,21 @@
   <servlet-mapping>
     <servlet-name>LogOut</servlet-name>
     <url-pattern>/logout</url-pattern>
+  </servlet-mapping>
+  <servlet>
+    <servlet-name>AdminLogin</servlet-name>
+    <servlet-class>AdminLogin</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>AdminLogin</servlet-name>
+    <url-pattern>/admin-login</url-pattern>
+  </servlet-mapping>
+  <servlet>
+    <servlet-name>CustomerCrud</servlet-name>
+    <servlet-class>CustomerCrud</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>CustomerCrud</servlet-name>
+    <url-pattern>/customers</url-pattern>
   </servlet-mapping>
 </web-app>

@@ -32,7 +32,7 @@ public class Complaint extends HttpServlet {
 	 */
     
     Connection con;
-    long complNo;
+	long complNo;
 	public void init(ServletConfig config) throws ServletException {
 		// TODO Auto-generated method stub
 		
@@ -42,15 +42,14 @@ public class Complaint extends HttpServlet {
 			
 try{
 			
-			Class.forName("oracle.jdbc.driver.OracleDriver");
-			con=DriverManager.getConnection("jdbc:oracle:thin:@localhost:1522:xe","SYSTEM","Frostburg");
+			con=Database.connect();
 			System.out.println("Database connection established successfully in registering complaint servlet");
 			
 			complNo=1009;
 		}
 		
 		catch(Exception e){
-			System.err.println(e);
+			throw new ServletException("Database connection failed; check BANK_DB_* settings.", e);
 			
 		}
 
@@ -67,7 +66,8 @@ try{
 		String s1=request.getParameter("subject");
 		String s2=request.getParameter("desc");
 		
-		Cookie c[]=request.getCookies();
+		String account=BankSession.account(request);
+		if (account == null) { response.sendError(HttpServletResponse.SC_UNAUTHORIZED); return; }
 		
 		response.setContentType("text/html");
 		PreparedStatement pstmt;
@@ -80,7 +80,7 @@ try{
 			
 	       System.out.println("complaint No is :"+complNo);
 	        pstmt.setLong(1, complNo);
-	        pstmt.setString(2, c[2].getValue());
+	        pstmt.setString(2, account);
 			pstmt.setString(3, s1);
 			pstmt.setString(4, s2);
 	     
@@ -88,7 +88,7 @@ try{
 			
 			PrintWriter pw=response.getWriter();
 			
-			pw.println("<a href=http://localhost:8012/DemoBanking/welcome>Home</a>\t\t");
+			pw.println("<a href=welcome>Home</a>\t\t");
 			
 			pw.println("<a href=logout>Log out</a><br /><br />");
 			
